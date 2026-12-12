@@ -23,9 +23,17 @@ python3 attention_probe.py
 python3 -m unittest discover -s tests -v
 ```
 
+## Trainable baseline (E01)
+
+`baseline.py` implements a one-block character transformer with scalar autodiff, learned absolute positions, causal attention, a ReLU MLP, and Adam. Three fixed-seed smoke runs reduce held-out loss but have zero exact held-out completions. See [the results and limitations](results/E01.md).
+
+```sh
+python3 baseline.py --seed 1 --steps 100
+```
+
 ## Planned experiments
 
-See [EXPERIMENTS.md](EXPERIMENTS.md) for controlled experiments and evaluation criteria. No training runs or performance claims have been made yet.
+See [EXPERIMENTS.md](EXPERIMENTS.md) for controlled experiments and evaluation criteria. No model-quality or frontier-scale claims have been established.
 
 ## Principles
 
