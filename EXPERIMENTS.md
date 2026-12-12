@@ -1,6 +1,6 @@
 # Experiment roadmap
 
-All items except the arithmetic probe are proposed, not implemented.
+E00 is an arithmetic probe; E01 has a [trainable baseline and smoke results](results/E01.md). E02–E06 are proposed, not implemented.
 
 | ID | Question | Design | Evidence |
 |---|---|---|---|
@@ -23,4 +23,4 @@ All items except the arithmetic probe are proposed, not implemented.
 
 ## Initial milestone
 
-Implement E01 with a small readable training loop, gradient checks and fixed-seed regression tests. Establish a baseline before changing architecture. Then proceed to E02 and E03 before introducing MoE.
+E01 now has a readable training loop, gradient checks and fixed-seed regression tests. Establish useful completion performance on calibration before comparing architecture variants in E02 and E03; introduce MoE afterward.
