@@ -113,8 +113,8 @@ class GPT:
         self.w = {name: matrix(rows, cols) for name, rows, cols in [
             ('token', len(VOCAB), width), ('position', context, width),
             ('q', width, width), ('k', width, width), ('v', width, width),
-            ('o', width, width), ('up', 4*width, width),
-            ('down', width, 4*width), ('out', len(VOCAB), width)]}
+            ('o', width, width), ('up', 4*width, width), ('down', width, 4*width),
+            ('out', len(VOCAB), width)]}
         self.parameters = [v for m in self.w.values() for row in m for v in row]
         self.m = [0.0]*len(self.parameters)
         self.s = [0.0]*len(self.parameters)
