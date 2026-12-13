@@ -65,13 +65,17 @@ def delimiter_logits(model, prompt):
 
 
 def measure(model, pairs):
+    return score_pairs(pairs, lambda prompt: delimiter_logits(model, prompt))
+
+
+def score_pairs(pairs, logits_for):
     correct = both_correct = 0
     nll = 0.0
     for pair in pairs:
         hits = 0
         for prompt, answer in pair:
             target, = encode(answer)
-            logits = delimiter_logits(model, prompt)
+            logits = logits_for(prompt)
             hits += max(range(len(logits)), key=logits.__getitem__) == target
             shift = max(logits)
             nll += math.log(sum(math.exp(value - shift) for value in logits))
@@ -91,9 +95,8 @@ def measure_suffixes(model, by_suffix):
     return {**total, 'by_suffix_pairs': details}
 
 
-def train_configuration(config):
+def train_model(config, train):
     steps, seed, mode, shifted = config
-    train, calibration, tests = splits()
     model = PositionGPT(seed, mode)
     sampling = random.Random(seed + 1)
     augmentation = random.Random(seed + 100)
@@ -104,6 +107,13 @@ def train_configuration(config):
         model.offset = shift if shifted else 0
         _, tokens = model.train(example)
         training_tokens += tokens
+    return model, training_tokens
+
+
+def train_configuration(config):
+    _, seed, mode, shifted = config
+    train, calibration, tests = splits()
+    model, training_tokens = train_model(config, train)
     model.offset = 0
     calibration_metrics = measure_suffixes(model, calibration)
     cells = []
