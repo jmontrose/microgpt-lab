@@ -2,7 +2,7 @@
 import json
 import math
 import random
-from baseline import GPT, BOS, EOS, encode, linear, normalize, softmax
+from baseline import GPT, BOS, EOS, VOCAB, encode, linear, normalize, softmax
 from bracket_calibration import splits, measure
 
 MODES = ('absolute', 'rope', 'none')
@@ -23,6 +23,7 @@ class PositionGPT(GPT):
         if mode not in MODES:
             raise ValueError(mode)
         self.mode, self.offset = mode, offset
+        self.generation_limit = self.context
         if mode != 'absolute':
             del self.w['position']
             self.parameters = [v for m in self.w.values() for row in m for v in row]
@@ -35,9 +36,9 @@ class PositionGPT(GPT):
         w, d = self.w, self.width//self.heads
         x = w['token'][token]
         p = position + self.offset
+        if not 0 <= p < self.context:
+            raise ValueError('shifted position outside context')
         if self.mode == 'absolute':
-            if not 0 <= p < self.context:
-                raise ValueError('absolute position outside table')
             x = [a+b for a,b in zip(x,w['position'][p])]
         residual = x
         x = normalize(x)
@@ -63,10 +64,9 @@ class PositionGPT(GPT):
         # Bound generation by the available positional table for all modes.
         keys, values = [], []
         ids = [BOS]+encode(prompt)
-        limit = self.context-self.offset
+        limit = min(self.generation_limit, self.context - self.offset)
         if len(ids)>limit:
             raise ValueError('prompt exceeds shifted context')
-        from baseline import VOCAB
         for pos, token in enumerate(ids):
             logits = self.forward(token,pos,keys,values)
         generated = ''
@@ -81,6 +81,8 @@ class PositionGPT(GPT):
 
 
 def run(steps=400, seeds=(1,2,3)):
+    if steps < 0:
+        raise ValueError("steps cannot be negative")
     train, cal, test, depth4 = splits()
     results = []
     for seed in seeds:
@@ -100,8 +102,10 @@ def run(steps=400, seeds=(1,2,3)):
                 model.offset = 0
                 row = {'seed':seed,'mode':mode,'shift_training':shifted,
                        'parameters':len(model.parameters),'training_tokens':tokens,
-                       'calibration':measure(model,cal),'familiar':measure(model,test),
-                       'depth4':measure(model,depth4)}
+                       'calibration':measure(model,cal),'depth4':measure(model,depth4)}
+                # Both familiar evaluations get the same number of prediction steps.
+                model.generation_limit = model.context - 2
+                row['familiar'] = measure(model,test)
                 model.offset = 2
                 row['familiar_shift2'] = measure(model,test)
                 results.append(row)
