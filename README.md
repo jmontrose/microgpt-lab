@@ -4,6 +4,18 @@
 
 Inspired by [Andrej Karpathy's microGPT](https://karpathy.github.io/2026/02/12/microgpt/), this project investigates transformer mechanisms through small, readable, reproducible experiments. The initial code is independently written; the upstream implementation is a reference, not vendored here.
 
+## Visual field guide
+
+[Start the seven-chapter visual guide](docs/visual-guide/index.html) — a durable, interactive reference for the concepts behind the lab: Q/K/V attention, KV head sharing and caches, microGPT's forward/backward pass, RoPE, MoE routing and pruning, structural scope, and model size.
+
+Open the HTML index in a local checkout, or run the following from the repository root and visit `http://localhost:8000/docs/visual-guide/`:
+
+```sh
+python3 -m http.server 8000
+```
+
+The guide uses only HTML, CSS, SVG and vanilla JavaScript; no CDN, packages, build step or model runtime. GitHub displays the HTML source rather than executing the interactive lessons. Numerical calculations and control-handler smoke checks can be rerun optionally with `node tests/test_visual_guide.js`. Experimental conclusions remain in the versioned reports under `results/`.
+
 ## Questions
 
 - How much attention capacity is required for structural reasoning, independent of factual knowledge?
