@@ -1,6 +1,6 @@
 # Experiment roadmap
 
-E00 is an arithmetic probe; E01 has a [trainable baseline and smoke results](results/E01.md). E02 is complete: [position comparison](results/E02.md), [next-closer diagnostic](results/E02-next-closer.md), and [relative-layout diagnostic](results/E02-relative-layout.md). E03–E12 remain research directions tracked in GitHub issues.
+E00 is an arithmetic probe; E01 has a [trainable baseline and smoke results](results/E01.md). E02 is complete: [position comparison](results/E02.md), [next-closer diagnostic](results/E02-next-closer.md), and [relative-layout diagnostic](results/E02-relative-layout.md). E08 has a [versioned synthetic program corpus](docs/E08-program-dataset.md). Remaining research directions are tracked in GitHub issues.
 
 | ID | Question | Design | Evidence |
 |---|---|---|---|
@@ -28,15 +28,15 @@ These groups are ordered by research question, not experiment number or due date
 | Milestone | Issues | Completion criterion |
 |---|---|---|
 | M0 — Experimental foundations | [#1](https://github.com/jmontrose/microgpt-lab/issues/1), [#2](https://github.com/jmontrose/microgpt-lab/issues/2) | Trainable reference and controlled position/layout diagnostics. Complete. |
-| M1 — A richer synthetic world | [#13](https://github.com/jmontrose/microgpt-lab/issues/13), [#14](https://github.com/jmontrose/microgpt-lab/issues/14), [#15](https://github.com/jmontrose/microgpt-lab/issues/15) | Reproducible language and interpreter, training-budget curves, configurable reference and portable checkpoints. |
+| M1 — A richer synthetic world | [#13](https://github.com/jmontrose/microgpt-lab/issues/13), [#14](https://github.com/jmontrose/microgpt-lab/issues/14), [#15](https://github.com/jmontrose/microgpt-lab/issues/15), [#19](https://github.com/jmontrose/microgpt-lab/issues/19) (P1) | Reproducible language and interpreter, training-budget curves, configurable reference and portable checkpoints, and a benchmark resistant to fixed-answer and arithmetic shortcuts. |
 | M2 — Learning program semantics | [#6](https://github.com/jmontrose/microgpt-lab/issues/6), [#16](https://github.com/jmontrose/microgpt-lab/issues/16) | Controlled structural-position comparison and capability/size/budget map on synthetic programs. |
 | M3 — Computational efficiency | [#3](https://github.com/jmontrose/microgpt-lab/issues/3), [#8](https://github.com/jmontrose/microgpt-lab/issues/8) | Quantify GQA and repeated dense depth tradeoffs in quality, weights, cache and compute. |
 | M4 — Modular intelligence | [#4](https://github.com/jmontrose/microgpt-lab/issues/4), [#5](https://github.com/jmontrose/microgpt-lab/issues/5), [#17](https://github.com/jmontrose/microgpt-lab/issues/17) | Test expert specialization, task-specific pruning and repeated depth with shared routed experts. |
 
 ### Execution order
 
-- Launch #13, #14 and #15 independently. The initial #6 bracket pilot can also start now, without waiting for the synthetic language; its program-semantics extension should use the #16 baseline.
-- After M1, execute #16. Start #8's dense pilot when configurable depth is available (#15), using #14's budget guidance; use #16 for substantive capability comparisons.
+- #13 is complete. #14, #15 and #19 (high priority) can proceed independently. The initial #6 bracket pilot can also start now, without waiting for the synthetic language; its program-semantics extension should use the #16 baseline.
+- The #16 v1 pilot can start once its existing prerequisites are ready; use the extended corpus from #19 for stronger semantic generalization claims. Start #8's dense pilot when configurable depth is available (#15), using #14's budget guidance; use #16 for substantive capability comparisons.
 - Run #3 against a meaningful baseline. A small arithmetic/correctness pilot can run earlier, but do not draw capacity conclusions from an undertrained model.
 - Run #4 after the mixed-task baseline and attention controls; #5 follows #4. #17 follows #8, #4 and #16, and can proceed independently of #5 once those prerequisites are met.
 - Keep the scalar reference inspectable. Do not equate larger training budgets, fewer stored parameters and cheaper computation. Record the protocol before measurement and preserve negative results.
