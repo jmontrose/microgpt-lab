@@ -19,6 +19,7 @@ from baseline import VOCAB
 from position_experiment import MODES, PositionGPT
 
 BUDGETS = (400, 1600, 6400)
+SEEDS = (1, 2, 3)
 FRESH_TAIL = '((()))'
 
 
@@ -177,7 +178,7 @@ def select_budget(calibration):
 
 
 def extension_gate(rows, budgets, training_elapsed):
-    if tuple(budgets) != BUDGETS:
+    if tuple(budgets) != BUDGETS or {row['seed'] for row in rows} != set(SEEDS):
         return None
     changes = []
     for mode, shifted in product(MODES, (False, True)):
@@ -245,7 +246,7 @@ def run(budgets, seeds, jobs, output):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--budgets', type=int, nargs='+', default=BUDGETS)
-    parser.add_argument('--seeds', type=int, nargs='+', default=(1, 2, 3))
+    parser.add_argument('--seeds', type=int, nargs='+', default=SEEDS)
     parser.add_argument('--jobs', type=int, default=4)
     parser.add_argument('--output', type=Path, default=Path('results/E09.json'))
     args = parser.parse_args()
