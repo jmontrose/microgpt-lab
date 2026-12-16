@@ -115,12 +115,15 @@ def biases(arm, ids, nonce):
 
 
 class StructuralGPT(GPT):
-    def __init__(self, seed, arm):
-        super().__init__(seed=seed)
+    def __init__(self, seed, arm, context=16):
+        super().__init__(seed=seed, context=context)
         self.arm = arm
 
     def answer_logits(self, prompt, nonce):
         ids = [BOS] + encode(prompt)
+        return self.logits_with_bias(ids, biases(self.arm, ids, nonce))
+
+    def logits_with_bias(self, ids, bias):
         if len(ids) > self.context:
             raise ValueError('prompt exceeds context')
         w, d = self.w, self.width // self.heads
@@ -130,7 +133,6 @@ class StructuralGPT(GPT):
         q = linear(x[-1], w['q'])
         keys = [linear(row, w['k']) for row in x]
         values = [linear(row, w['v']) for row in x]
-        bias = biases(self.arm, ids, nonce)
         attended = []
         for h in range(self.heads):
             sl = slice(h * d, (h + 1) * d)
