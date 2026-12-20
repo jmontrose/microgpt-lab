@@ -123,12 +123,16 @@ class StructuralGPT(GPT):
         ids = [BOS] + encode(prompt)
         return self.logits_with_bias(ids, biases(self.arm, ids, nonce))
 
-    def logits_with_bias(self, ids, bias):
+    def logits_with_bias(self, ids, bias, positions=None):
         if len(ids) > self.context:
             raise ValueError('prompt exceeds context')
         w, d = self.w, self.width // self.heads
+        if positions is None:
+            positions = range(len(ids))
+        if len(positions) != len(ids) or any(not 0 <= pos < self.context for pos in positions):
+            raise ValueError('invalid absolute position IDs')
         inputs = [[a + b for a, b in zip(w['token'][token], w['position'][pos])]
-                  for pos, token in enumerate(ids)]
+                  for token, pos in zip(ids, positions)]
         x = [normalize(row) for row in inputs]
         q = linear(x[-1], w['q'])
         keys = [linear(row, w['k']) for row in x]

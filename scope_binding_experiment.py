@@ -114,9 +114,9 @@ class ScopeGPT(StructuralGPT):
     def __init__(self, seed, arm):
         super().__init__(seed, arm, context=CONTEXT)
 
-    def answer_logits(self, prompt, nonce):
+    def answer_logits(self, prompt, nonce, positions=None):
         ids = [BOS] + encode(prompt.translate(MARKERS))
-        return self.logits_with_bias(ids, input_bias(self.arm, prompt, nonce))
+        return self.logits_with_bias(ids, input_bias(self.arm, prompt, nonce), positions)
 
 
 def declaration_digits(prompt):
